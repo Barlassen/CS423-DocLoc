@@ -112,7 +112,7 @@ def test_main_aggregate_only(runs, tmp_path):
 
 def test_make_run():
     r = full_eval.make_run("m4_s2", weights_root="/w")
-    assert r.seed == 2 and r.kwargs == {"weights": "/w/m4_s2/best.pt", "device": "cpu"}
+    assert r.seed == 2 and r.kwargs == {"weights": str(Path("/w/m4_s2/best.pt")), "device": "cpu"}
     assert full_eval.make_run("m1").weights is None
     with pytest.raises(ValueError):
         full_eval.make_run("m3")
