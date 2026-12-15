@@ -8,6 +8,7 @@ import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 import cpu_timing  # noqa: E402
+import demo  # noqa: E402
 import full_eval  # noqa: E402
 
 COLUMNS = ["sample_id", "dataset", "split", "background", "doc_type", "condition",
@@ -184,3 +185,23 @@ def test_select_frames_evenly_spaced():
     picked = cpu_timing.select_frames(list(range(1000)), 200)
     assert len(picked) == 200 and picked[0] == 0 and picked[-1] == 999
     assert cpu_timing.select_frames([1, 2, 3], 200) == [1, 2, 3]
+
+
+def test_demo_scan_and_no_detection():
+    image = np.full((300, 400, 3), 40, np.uint8)
+    cv2.rectangle(image, (80, 60), (320, 240), (255, 255, 255), -1)
+
+    class Fixed:
+        def predict(self, image_bgr):
+            return np.array([[80, 60], [320, 60], [320, 240], [80, 240]], np.float32)
+
+    corners, page, figure = demo.scan(image, Fixed(), long_side=200, height=150)
+    assert page.shape[1] == 200 and figure.shape[0] == 150
+    assert page[50:100, 50:150].mean() > 250  # the white page fills the output
+
+    class Nothing:
+        def predict(self, image_bgr):
+            return None
+
+    corners, page, figure = demo.scan(image, Nothing(), height=150)
+    assert corners is None and page is None and figure.shape[0] == 150
