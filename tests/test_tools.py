@@ -1,11 +1,13 @@
 import sys
 from pathlib import Path
 
+import cv2
 import numpy as np
 import pandas as pd
 import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
+import cpu_timing  # noqa: E402
 import full_eval  # noqa: E402
 
 COLUMNS = ["sample_id", "dataset", "split", "background", "doc_type", "condition",
@@ -116,3 +118,69 @@ def test_make_run():
     with pytest.raises(ValueError):
         full_eval.make_run("m2_s0")
     assert full_eval.default_runs() == ["m1", "m2", "m3_s0", "m3_s1", "m3_s2", "m4_s0", "m4_s1", "m4_s2"]
+
+
+class FakeMethod:
+    name = "fake"
+
+    def __init__(self, miss_every=0):
+        self.calls = 0
+        self.miss_every = miss_every
+
+    def predict(self, image_bgr):
+        self.calls += 1
+        if self.miss_every and self.calls % self.miss_every == 0:
+            return None
+        h, w = image_bgr.shape[:2]
+        return np.array([[0, 0], [w, 0], [w, h], [0, h]], np.float32)
+
+
+def test_time_method_counts_warmup_and_misses():
+    images = [np.zeros((32, 48, 3), np.uint8)] * 20
+    m = FakeMethod(miss_every=5)
+    stats = cpu_timing.time_method(m, images, warmup=10)
+    assert m.calls == 30
+    assert stats["n_frames"] == 20
+    assert stats["no_detection"] == 4
+    assert 0 <= stats["median_ms"] < 50 and stats["mean_ms"] >= 0
+
+
+def test_run_timing_modes_and_thread_restore(tmp_path):
+    import torch
+
+    defaults = {"torch": torch.get_num_threads(), "opencv": cv2.getNumThreads()}
+    images = [np.zeros((32, 48, 3), np.uint8)] * 5
+    methods = {"m1": ("Fake", FakeMethod(), None)}
+    df = cpu_timing.run_timing(methods, images, warmup=2)
+    assert list(df["threads"]) == ["single", "default"]
+    single = df[df["threads"] == "single"].iloc[0]
+    assert single["torch_threads"] == 1
+    assert single["opencv_threads"] in (0, 1)
+    assert df["params"].isna().all()
+    assert torch.get_num_threads() == defaults["torch"]
+    assert cv2.getNumThreads() == defaults["opencv"]
+
+    machine = cpu_timing.machine_info(defaults)
+    cpu_timing.write_outputs(df, machine, tmp_path)
+    assert len(pd.read_csv(tmp_path / "cpu_timing.csv")) == 2
+    assert "Fake" in (tmp_path / "cpu_timing.tex").read_text()
+    assert machine["torch"] in (tmp_path / "cpu_timing.md").read_text()
+
+
+def test_model_info_counts_parameters(tmp_path):
+    import torch
+
+    class WithModel(FakeMethod):
+        model = torch.nn.Linear(3, 2)
+
+    w = tmp_path / "best.pt"
+    w.write_bytes(b"0" * 2_000_000)
+    info = cpu_timing.model_info(WithModel(), w)
+    assert info["params"] == 8
+    assert info["weights_mb"] == pytest.approx(2.0)
+
+
+def test_select_frames_evenly_spaced():
+    picked = cpu_timing.select_frames(list(range(1000)), 200)
+    assert len(picked) == 200 and picked[0] == 0 and picked[-1] == 999
+    assert cpu_timing.select_frames([1, 2, 3], 200) == [1, 2, 3]
