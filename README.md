@@ -15,3 +15,37 @@ under one evaluation protocol.
 | Gürsel | Data pipeline, evaluation code, M1 contour baseline |
 | Cihangir | M2 Hough quadrilateral search, error analysis |
 | Barlas Şen | M3 segmentation, M4 corner heatmaps, full evaluation |
+
+## Data
+
+Datasets are not stored in the repository. Set `DOCLOC_DATA` to the data folder
+(default `~/CS423/data`); the layout is described in
+[docs/protocol.md](docs/protocol.md).
+
+### Download
+
+```bash
+scripts/download_data.sh            # SmartDoc and MIDV-500
+scripts/download_data.sh smartdoc   # only one of them
+```
+
+The script needs `curl`, `tar` and `unzip`, and can be run again after an
+interruption; finished parts are skipped.
+
+- **SmartDoc 2015 Challenge 1**, release v2.0.0 from
+  <https://github.com/jchazalon/smartdoc15-ch1-dataset>. The script downloads
+  `frames.tar.gz` and `sha256.chksum` from
+  `https://github.com/jchazalon/smartdoc15-ch1-dataset/releases/download/v2.0.0/`,
+  checks the SHA-256 of the archive, extracts it to `raw/smartdoc/` and deletes
+  the archive.
+- **MIDV-500**, from `ftp://smartengines.com/midv-500/dataset/`. We use ten of the
+  50 document types, with all their clips:
+
+  ```
+  01_alb_id  06_bra_passport  11_cze_passport  16_deu_passport_new  21_esp_id_old
+  26_hrv_drvlic  31_jpn_drvlic  36_pol_drvlic  41_srb_passport  46_ury_passport
+  ```
+
+  There is no checksum file, so each zip is tested with `unzip -t` and only then
+  recorded as complete in `raw/indirme.log`. Each zip is about 650 MB; run
+  `prepare_midv500.py` (below) to extract them and free the space.
