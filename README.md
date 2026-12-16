@@ -16,6 +16,17 @@ under one evaluation protocol.
 | Cihangir | M2 Hough quadrilateral search, error analysis |
 | Barlas Şen | M3 segmentation, M4 corner heatmaps, full evaluation |
 
+## Installation
+
+Python 3.10 or newer.
+
+```bash
+python3 -m venv .venv
+source .venv/bin/activate      # Windows (Git Bash): source .venv/Scripts/activate
+pip install -e ".[dev]"
+pytest
+```
+
 ## Data
 
 Datasets are not stored in the repository. Set `DOCLOC_DATA` to the data folder
@@ -49,6 +60,32 @@ interruption; finished parts are skipped.
   There is no checksum file, so each zip is tested with `unzip -t` and only then
   recorded as complete in `raw/indirme.log`. Each zip is about 650 MB; run
   `prepare_midv500.py` (below) to extract them and free the space.
+
+### Prepare
+
+```bash
+python scripts/prepare_smartdoc.py
+python scripts/prepare_midv500.py    # converts frames to JPEG and deletes the zips
+```
+
+SmartDoc is split by page: 001-003 train, 004 validation, 005 test. MIDV-500 is
+used only for testing.
+
+## M1 and evaluation
+
+Evaluate any method on the test sets:
+
+```bash
+python -m docloc_core.evaluate \
+    --method docloc_core.methods.m1_contour:ContourM1 \
+    --sets smartdoc:test midv500:test --out ~/CS423/results/final/m1
+```
+
+This writes `per_frame.csv` and `summary.json`. The rules are in
+[docs/protocol.md](docs/protocol.md).
+
+`python scripts/tune_m1.py` searches the two M1 thresholds on the validation
+split. The grid is in `results/m1_tuning/`, the test results in `results/m1/`.
 
 ## M2 and error analysis
 

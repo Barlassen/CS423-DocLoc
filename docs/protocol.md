@@ -1,12 +1,11 @@
 # Evaluation protocol
 
 This is the protocol every method in the project is evaluated with. The report
-section `docs/report/protocol.tex` describes the same rules in paper form. If
-something here changes, change both.
+section `report/sections/protocol.tex` describes the same rules in paper form.
 
 ## Data folder
 
-Data lives outside the repositories, in `$DOCLOC_DATA` (default `~/CS423/data`):
+Data lives outside the repository, in `$DOCLOC_DATA` (default `~/CS423/data`):
 
 ```
 raw/
@@ -149,7 +148,7 @@ to it.
   which are trained on MPS). No other heavy job runs during a timing run.
 - The timer wraps `predict()` only. Image decoding and metric computation are
   excluded; resizing and post-processing inside the method are included.
-- Timing is a separate run (`scripts/cpu_timing.py` in CS_423_Project_Barlas),
+- Timing is a separate run (`scripts/cpu_timing.py`),
   not the `time_ms` column of the accuracy runs: every method processes the same
   500 evenly spaced SmartDoc test frames after 10 warm-up frames, once with one
   thread for PyTorch and OpenCV and once with the library defaults.
@@ -161,11 +160,10 @@ to it.
 `python -m docloc_core.evaluate` writes, per run:
 
 - `per_frame.csv`: `sample_id, dataset, split, background, doc_type, condition,
-  surface, ji, corner_err, time_ms, ok, px0, py0, px1, py1, px2, py2, px3, py3`.
+  ji, corner_err, time_ms, ok, px0, py0, px1, py1, px2, py2, px3, py3`.
   The `ji` column is `JI_doc` on SmartDoc and `JI_img` elsewhere.
 - `summary.json`: the numbers above, per set and per group.
 
 Scratch runs go to `~/CS423/results/<run>/`. Only the final small files
-(CSV, JSON, PNG) are copied into `results/` of the repository that owns the
-method. Every number in the README or the report must come from one of these
+(CSV, JSON, PNG) are copied into `results/`. Every number in the README or the report must come from one of these
 files.

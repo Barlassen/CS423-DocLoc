@@ -19,7 +19,7 @@ REPO = Path(__file__).resolve().parents[1]
 def main(argv=None):
     ap = argparse.ArgumentParser()
     ap.add_argument("--grid", type=Path, default=REPO / "results" / "m1_tuning" / "grid.csv")
-    ap.add_argument("--out", type=Path, default=REPO / "docs" / "report" / "figures" / "m1_grid.png")
+    ap.add_argument("--out", type=Path, default=REPO / "results" / "m1_tuning" / "m1_grid.png")
     args = ap.parse_args(argv)
 
     grid = pd.read_csv(args.grid)
