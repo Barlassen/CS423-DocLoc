@@ -13,4 +13,4 @@ The subtasks follow the project schedule in the proposal (Section 7).
 
 - Each member commits their own work from their own account.
 - All thresholds and hyperparameters are tuned on the validation split only.
-- Datasets and model weights stay out of the repository; `scripts/download_data.sh` fetches the data.
+- Datasets stay out of the repository and model weights out of the main branch; `scripts/download_data.sh` fetches the data.

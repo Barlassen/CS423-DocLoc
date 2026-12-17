@@ -117,6 +117,10 @@ python -m docloc_learned.train --model m4 --seed 0 --epochs 12 --out ~/CS423/wei
 Repeat both commands with `--seed 1` and `--seed 2` (output folders `m3_s1`, `m3_s2`,
 `m4_s1`, `m4_s2`); the full evaluation uses all six runs.
 
+To skip training, download our
+[trained weights](https://github.com/Barlassen/CS423-DocLoc/archive/refs/heads/weights.zip)
+(110 MB) and copy the six folders to `~/CS423/weights/`.
+
 Evaluation, timing and demo:
 
 ```bash
