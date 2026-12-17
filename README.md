@@ -18,7 +18,9 @@ under one evaluation protocol.
 
 ## Installation
 
-Python 3.10 or newer.
+Python 3.10 or newer. The reported results were produced with Python 3.14.7,
+torch 2.15.0, OpenCV 5.1.0, NumPy 2.5.5, segmentation-models-pytorch 0.6.0 and
+timm 1.0.32 on an Apple M2 laptop.
 
 ```bash
 python3 -m venv .venv
@@ -92,7 +94,8 @@ split. The grid is in `results/m1_tuning/`, the test results in `results/m1/`.
 ```bash
 python scripts/tune_m2.py --every-nth 10 --jobs 4     # thresholds, validation split
 python scripts/sensitivity.py --method m2             # also works for m1
-python scripts/error_analysis.py --runs results/final
+python scripts/error_analysis.py --runs results/final \
+    --overview report/figures/gallery_overview.jpg   # also draws Fig. 3 of the report
 ```
 
 - `results/m2_tuning/`, `results/m2/`: threshold grid and test results of M2
@@ -110,6 +113,9 @@ python -m docloc_learned.dataset --splits train val
 python -m docloc_learned.train --model m3 --seed 0 --epochs 6 --out ~/CS423/weights/m3_s0
 python -m docloc_learned.train --model m4 --seed 0 --epochs 12 --out ~/CS423/weights/m4_s0
 ```
+
+Repeat both commands with `--seed 1` and `--seed 2` (output folders `m3_s1`, `m3_s2`,
+`m4_s1`, `m4_s2`); the full evaluation uses all six runs.
 
 Evaluation, timing and demo:
 
